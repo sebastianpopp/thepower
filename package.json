@@ -16,7 +16,9 @@
   },
   "config": {
     "forge": {
-      "packagerConfig": {},
+      "packagerConfig": {
+        "icon": "assets/icon"
+      },
       "makers": [
         {
           "name": "@electron-forge/maker-zip",

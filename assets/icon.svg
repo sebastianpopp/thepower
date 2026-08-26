@@ -1,0 +1,56 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#241a4f"/>
+      <stop offset="55%" stop-color="#1a1440"/>
+      <stop offset="100%" stop-color="#0d0a26"/>
+    </linearGradient>
+
+    <linearGradient id="bgSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="glow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#ffd45c" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#ff9f4a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ff9f4a" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="bolt" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#fff6d8"/>
+      <stop offset="40%" stop-color="#ffd54a"/>
+      <stop offset="100%" stop-color="#ff9a2e"/>
+    </linearGradient>
+
+    <filter id="boltShadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#3a1e00" flood-opacity="0.45"/>
+    </filter>
+
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#bgSheen)"/>
+    <circle cx="512" cy="470" r="420" fill="url(#glow)"/>
+  </g>
+
+  <g filter="url(#boltShadow)">
+    <path d="M 566 158
+             L 356 566
+             L 470 566
+             L 440 866
+             L 686 462
+             L 562 462
+             L 636 158
+             Z"
+          fill="url(#bolt)"
+          stroke="#ffffff"
+          stroke-opacity="0.35"
+          stroke-width="6"
+          stroke-linejoin="round"/>
+  </g>
+</svg>
