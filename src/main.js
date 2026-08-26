@@ -18,6 +18,15 @@ const createTray = () => {
       type: 'separator',
     },
     {
+      label: 'Launch at Startup',
+      type: 'checkbox',
+      checked: app.getLoginItemSettings().openAtLogin,
+      click: e => app.setLoginItemSettings({ openAtLogin: e.checked }),
+    },
+    {
+      type: 'separator',
+    },
+    {
       label: 'Quit',
       type: 'normal',
       click: () => app.quit()
