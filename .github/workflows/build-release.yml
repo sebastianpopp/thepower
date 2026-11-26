@@ -31,6 +31,10 @@ jobs:
 
         security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain
 
+        IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep "Developer ID Application" | head -1)
+        TEAM_ID=$(echo "$IDENTITY" | grep -Eo '\([A-Z0-9]+\)"$' | tr -d '()"')
+        echo "DEVELOPMENT_TEAM=$TEAM_ID" >> "$GITHUB_ENV"
+
     - name: "Write App Store Connect API key"
       env:
         APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY }}
@@ -47,6 +51,7 @@ jobs:
         xcodebuild -project ThePower.xcodeproj -scheme ThePower -configuration Release \
           -derivedDataPath build archive -archivePath build/ThePower.xcarchive \
           CODE_SIGN_IDENTITY="Developer ID Application" \
+          DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
           MARKETING_VERSION="$MARKETING_VERSION" \
           CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
 
