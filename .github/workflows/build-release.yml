@@ -11,11 +11,6 @@ jobs:
     - name: "Checkout"
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: "Setup node"
-      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-      with:
-        node-version-file: '.nvmrc'
-
     - name: "Import signing certificate"
       env:
         MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
@@ -40,24 +35,48 @@ jobs:
       env:
         APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY }}
       run: |
-        echo -n "$APPLE_API_KEY_B64" | base64 --decode > "$RUNNER_TEMP/apple_api_key.p8"
-        echo "APPLE_API_KEY=$RUNNER_TEMP/apple_api_key.p8" >> "$GITHUB_ENV"
+        mkdir -p ~/.appstoreconnect/private_keys
+        echo -n "$APPLE_API_KEY_B64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.APPLE_API_KEY_ID }}.p8
 
-    - name: "Build"
+    - name: "Build and sign"
+      env:
+        TAG_NAME: ${{ github.event.release.tag_name }}
+      run: |
+        MARKETING_VERSION="${TAG_NAME#v}"
+
+        xcodebuild -project ThePower.xcodeproj -scheme ThePower -configuration Release \
+          -derivedDataPath build archive -archivePath build/ThePower.xcarchive \
+          CODE_SIGN_IDENTITY="Developer ID Application" \
+          MARKETING_VERSION="$MARKETING_VERSION" \
+          CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
+        rm -rf out && mkdir out
+        ditto -c -k --keepParent build/ThePower.xcarchive/Products/Applications/ThePower.app out/ThePower.zip
+
+    - name: "Notarize"
       env:
         APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
         APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
       run: |
-        yarn
-        yarn make
+        xcrun notarytool submit out/ThePower.zip \
+          --key ~/.appstoreconnect/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8 \
+          --key-id "$APPLE_API_KEY_ID" \
+          --issuer "$APPLE_API_ISSUER" \
+          --wait
 
-    - name: "Clean up keychain"
+        xcrun stapler staple build/ThePower.xcarchive/Products/Applications/ThePower.app
+
+        rm -f out/ThePower.zip
+        ditto -c -k --keepParent build/ThePower.xcarchive/Products/Applications/ThePower.app out/ThePower.zip
+
+    - name: "Clean up keychain and API key"
       if: always()
       run: |
         security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" || true
-        rm -f "$RUNNER_TEMP/apple_api_key.p8" "$RUNNER_TEMP/certificate.p12"
+        rm -f "$RUNNER_TEMP/certificate.p12"
+        rm -rf ~/.appstoreconnect/private_keys
 
     - name: Release
       uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
       with:
-        files: out/**/*.zip
+        files: out/*.zip
